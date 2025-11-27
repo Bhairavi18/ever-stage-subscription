@@ -1,0 +1,92 @@
+name: 'Terraform Deployment'
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy (dev, stage, prod)'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+        - dev
+        - stage
+        - prod
+      terraform_command:
+        description: 'Terraform command to run'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+        - plan
+        - apply
+        - destroy
+
+jobs: 
+  terraform:
+    name: 'Terraform Deployment'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      ARM_CLIENT_ID: ${{ secrets.AZURE_AD_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.AZURE_AD_CLIENT_SECRET }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+      ENVIRONMENT: ${{ inputs.environment }}
+    
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      # Step 1: Checkout the repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Check Azure CLI
+      - name: Check Azure CLI
+        run: |
+          az --version
+          echo "Azure CLI is installed"
+
+      # Step 3: Setup Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.6.0
+
+      # Step 4: Terraform Init
+      - name: Terraform Init
+        run: |
+          terraform init \
+            -backend-config="resource_group_name=${{ vars.BACKEND_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ vars.BACKEND_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=${{ vars.BACKEND_CONTAINER }}" \
+            -backend-config="key=${{ vars.BACKEND_KEY }}"
+        working-directory: ./Main
+
+      # Step 5: Terraform Validate
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ./Main
+
+      # Step 6: Terraform Plan
+      - name: Terraform Plan
+        if: ${{ inputs.terraform_command == 'plan' }}
+        run: terraform plan -input=false -var="environment=$ENVIRONMENT" -out=tfplan
+        working-directory: ./Main
+
+      # Step 7: Upload Plan Artifact
+      - name: Upload Plan Artifact
+        if: ${{ inputs.terraform_command == 'plan' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: Main/tfplan
+
+      # Step 8: Terraform Apply
+      - name: Terraform Apply
+        if: ${{ inputs.terraform_command == 'apply' }}
+        run: terraform apply -auto-approve -input=false -var="environment=$ENVIRONMENT"
+        working-directory: ./Main
+

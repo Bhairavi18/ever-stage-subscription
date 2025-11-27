@@ -1,0 +1,86 @@
+metadata:
+  name: "poc"       
+# backend:
+#   storage_account_name : "evstgaccountci0123"
+#   container_name       : "everstageqacicon01"
+#   kdev:
+dev:
+
+  location: "centralindia"
+ 
+  deploy:
+    resource_group: true
+    redis: false
+    redis_pe: false
+    bastion: true
+    vm: true
+    log_analytics: true
+    container_apps: true
+    container_apps_pe: true
+    container_registry: true
+    container_registry_pe: true
+    app_gateway: true
+    key_vault: true
+    postgresql: true
+    recovery_Service_vault: true
+    vpn_gateway: true
+    storage: true
+    front_door: true
+    application_insights: true
+    function_app_plan: true
+    function_app: true
+    function_app_pe: true
+ 
+stage:
+
+  location: "centralindia"
+ 
+  deploy:
+    resource_group: true
+    redis: true
+    redis_pe: true
+    bastion: true
+    vm: true
+    log_analytics: true
+    container_apps: true
+    container_apps_pe: true
+    container_registry: true
+    container_registry_pe: true
+    app_gateway: true
+    key_vault: true
+    postgresql: true
+    recovery_Service_vault: true
+    vpn_gateway: true
+    storage: true
+    front_door: true
+    application_insights: true
+    function_app_plan: true
+    function_app: true
+    function_app_pe: true
+ 
+prod:
+
+  location: "centralindia"
+ 
+  deploy:
+    resource_group: true
+    redis: true
+    redis_pe: true
+    bastion: true
+    vm: true
+    log_analytics: true
+    container_apps: true
+    container_apps_pe: true
+    container_registry: true
+    container_registry_pe: true
+    app_gateway: true
+    key_vault: true
+    postgresql: true
+    recovery_Service_vault: true
+    vpn_gateway: true
+    storage: true
+    front_door: true
+    application_insights: true
+    function_app_plan: true
+    function_app: true
+    function_app_pe: true
